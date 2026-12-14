@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новорічна ялинка з логарифмами</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true">
+  <div class="stars" id="stars"></div>
+  <div class="sun"></div>
+  <div class="moon"><span class="halo"></span></div>
+  <div class="clouds"><i class="cloud" style="--w:220px;--t:14%;--s:140s;--o:-20s"></i><i class="cloud" style="--w:150px;--t:30%;--s:190s;--o:-110s"></i><i class="cloud" style="--w:280px;--t:48%;--s:240s;--o:-60s"></i></div>
+</div>
+<canvas id="snow"></canvas>
+
+<header class="bar">
+  <div class="palettes" id="palettes"></div>
+  <button id="themeBtn" class="theme-btn" aria-label="Змінити тему">🌙</button>
+</header>
+
+<main>
+  <h1 id="title">Розв'яжи рівняння — прикрась ялинку</h1>
+  <h2 id="happy" class="happy">🎄 Щасливих свят! 🎄</h2>
+  <p class="progress">Прикрашено: <b id="count">0</b> / <span id="total">12</span></p>
+
+  <div class="tree" id="tree">
+    <svg viewBox="0 0 340 470" class="tree-svg">
+      <defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--tB)"/><stop offset="1" style="stop-color:var(--tA)"/></linearGradient>
+      <linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="1" stop-color="#f0a500"/></linearGradient></defs>
+      <rect x="152" y="405" width="36" height="55" rx="4" fill="#6b4120"/>
+      <g id="boughs"></g>
+      <g id="lights"></g>
+      <polygon id="star" class="star"/>
+    </svg>
+  </div>
+</main>
+
+<footer>
+  <div class="drifts">
+    <svg viewBox="0 0 1440 100" preserveAspectRatio="none"><path class="back" d="M0,40 C200,0 340,70 560,30 S900,0 1100,40 S1380,10 1440,30 V100 H0Z"/><path d="M0,62 C120,12 240,92 380,52 S640,12 780,57 S1080,97 1220,47 S1400,32 1440,62 V100 H0Z"/><path class="mound" d="M520,100 C580,72 650,62 720,62 S860,72 920,100Z"/></svg>
+  </div>
+  <div class="credit">Проєкт з дисципліни «<span>Шкільний курс математики</span>». Виконав: <span>Валєєв Микола 3Ма</span></div>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" id="card">
+    <button class="close" id="close" aria-label="Закрити">×</button>
+    <p class="hint">Розв'яжи в зошиті та обери відповідь</p>
+    <div class="eq" id="eq"></div>
+    <div class="opts" id="opts"></div>
+    <p class="msg" id="msg"></p>
+  </div>
+</div>
+<script>
+const TASKS=[
+["log_2(x) = 5","32",["10","25","16"]],
+["log_3(x) = 4","81",["12","64","27"]],
+["log_5(x) = 2","25",["10","7","32"]],
+["log_x(64) = 3","4",["8","3","21"]],
+["log_2(x + 1) = 3","7",["8","5","9"]],
+["log_3(2x − 1) = 2","5",["4","9","1"]],
+["log_2(x) + log_2(x − 2) = 3","4",["−2","2","6"]],
+["lg(x) = 3","1000",["30","100","300"]],
+["log_1/2(x) = 3","1/8",["8","1/6","−8"]],
+["log_4(x) = 1/2","2",["8","16","1/2"]],
+["log_2(x) + log_2(3) = log_2(12)","4",["9","15","36"]],
+["log_6(x) + log_6(x − 5) = 1","6",["−1","1","5"]],
+["log_3(x − 1) = 3","28",["10","27","4"]],
+["log_x(81) = 4","3",["9","4","27"]],
+["lg(x) + lg(x − 3) = 1","5",["−2","2","10"]],
+["log_2(log_2(x)) = 1","4",["2","8","16"]],
+["log_5(x) − log_5(2) = log_5(3)","6",["1","5","9"]],
+["log_1/3(x) = −2","9",["1/9","−9","6"]],
+["log_2(x) = log_2(7 − x)","7/2",["7","3","2"]],
+["log_3(x) = −1","1/3",["3","−3","1"]],
+["log_2(5x) = log_2(20)","4",["15","5","100"]],
+["log_7(x + 2) = 0","−1",["0","1","−2"]],
+["log_2(x − 3) + log_2(x) = 2","4",["−1","3","7"]],
+["log_3(x) = log_3(5) + 2","45",["11","25","15"]],
+["2·log_2(x) = log_2(36)","6",["18","72","4"]],
+["lg(x + 1) + lg(x − 1) = lg(8)","3",["−3","9","2"]]
+];
+const POS=[];
+const PAL={blue:['#4aa3ff','#1e6fd9','#7cc4ff','#2b4fd8'],yellow:['#ffd23f','#ffb300','#fff176','#f9a825'],green:['#b6f27a','#7bdc65','#16c79a','#e6ff8a'],red:['#ff4d4d','#d62828','#ff8a80','#b71c1c'],purple:['#a55eea','#7d3cff','#c9a0ff','#5b2a9e'],pink:['#ff6fb5','#ff9ecf','#e91e8c','#ffc1e3'],random:[]};
+const $=id=>document.getElementById(id);
+const fmt=s=>s.replace(/log_(\d+(?:\/\d+)?)/g,'log<sub>$1</sub>').replace(/log_x/g,'log<sub>x</sub>');
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let pal='red',solved=new Set(),used=new Set(),cur=null,busy=false,randCols=[];
+const toys=[];
+const genRand=()=>randCols=POS.map(()=>`hsl(${rnd(360)} 85% 60%)`);
+const colorFor=i=>pal==='random'?randCols[i]:PAL[pal][i%4];
+const recolor=()=>toys.forEach((t,i)=>solved.has(i)&&t.style.setProperty('--toy',colorFor(i)));
+
+const NS='http://www.w3.org/2000/svg',CX=170,TIERS=7;
+let sd=11;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const mk=(t,at,p)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);(p||$('boughs')).appendChild(e);return e};
+for(let k=TIERS-1;k>=0;k--){
+  const top=40+k*48,bot=top+92,hw=34+k*21,h=92,n=4+Math.floor(k/2);
+  let d=`M${CX} ${top} Q${CX-hw*.5} ${top+h*.5} ${CX-hw} ${bot-4}`;
+  for(let j=0;j<n;j++){const x0=CX-hw+2*hw*j/n,x1=CX-hw+2*hw*(j+1)/n;d+=` Q${(x0+x1)/2} ${bot+22} ${x1} ${bot-4}`}
+  d+=` Q${CX+hw*.5} ${top+h*.5} ${CX} ${top}Z`;
+  mk('path',{d,class:'shade',transform:'translate(0 7)'});
+  mk('path',{d,fill:'url(#gr)'});
+  for(let i=0;i<170+k*40;i++){const y=top+6+R()*(h-4),w=hw*(y-top)/h*.93,x=CX+(R()*2-1)*w,dx=(x-CX)/w*(3+R()*5);
+    mk('line',{x1:x,y1:y,x2:x+dx,y2:y+5+R()*7,class:R()>.5?'n1':'n2'})}
+  for(let i=0;i<5+k;i++){const y=top+10+R()*(h-30),w=hw*(y-top)/h*.85,x=CX+(R()*2-1)*w;
+    mk('ellipse',{cx:x,cy:y,rx:3+R()*4,ry:1.2+R()*1.3,class:'snowb'})}
+  if(k>0)[-1,1].forEach(s=>POS.push([CX+s*hw*(.4+R()*.08),top+66+R()*10-(k%2?0:6)]));
+}
+const sp=[];for(let i=0;i<10;i++){const r=i%2?9:22,a=-Math.PI/2+i*Math.PI/5;sp.push((CX+r*Math.cos(a)).toFixed(1)+','+(36+r*Math.sin(a)).toFixed(1))}
+$('star').setAttribute('points',sp.join(' '));
+$('total').textContent=POS.length;
+POS.forEach(([x,y],i)=>{
+  const b=document.createElement('button');b.className='toy';
+  b.style.left=x/3.4+'%';b.style.top=y/4.7+'%';b.style.setProperty('--d',(i*.15)%1.2+'s');
+  b.setAttribute('aria-label','Іграшка '+(i+1));
+  b.onclick=()=>openToy(i);$('tree').appendChild(b);toys.push(b);
+});
+const LC=['#ff4d4d','#ffd23f','#4aa3ff','#4cd964','#ff6fb5'];let li=0;
+for(let k=1;k<TIERS;k++){
+  const top=40+k*48,hw=34+k*21,y0=top+36,w=hw*.38*.9+hw*.1,p0=[CX-w,y0],p1=[CX,y0+34],p2=[CX+w,y0];
+  mk('path',{d:`M${p0} Q${p1} ${p2}`,fill:'none',stroke:'#d4af37','stroke-width':1.6},$('lights'));
+  const N=5+k;
+  for(let j=0;j<=N;j++){const t=j/N,u=1-t,x=u*u*p0[0]+2*u*t*p1[0]+t*t*p2[0],y=u*u*p0[1]+2*u*t*p1[1]+t*t*p2[1];
+    const c=mk('circle',{cx:x,cy:y+3,r:3.6,class:'lamp'},$('lights'));
+    c.style.setProperty('--l',LC[li%5]);c.style.setProperty('--d',(li%5)*.2+'s');li++}
+}
+
+function pickTask(){
+  let free=TASKS.map((_,i)=>i).filter(i=>!used.has(i));
+  if(!free.length){used.clear();free=TASKS.map((_,i)=>i).filter(i=>i!==cur?.id)}
+  const id=free[rnd(free.length)];used.add(id);return id;
+}
+let toyIdx=null;
+function openToy(i){if(solved.has(i))return;toyIdx=i;busy=false;showTask();$('modal').hidden=false}
+function showTask(){
+  const id=pickTask(),[q,a,w]=TASKS[id];cur={id,a};
+  $('eq').innerHTML=fmt(q);$('msg').textContent='';$('opts').innerHTML='';
+  shuffle([a,...w]).forEach(o=>{const b=document.createElement('button');b.textContent=o;b.onclick=()=>answer(b,o);$('opts').appendChild(b)});
+}
+function answer(btn,o){
+  if(busy)return;busy=true;
+  if(o===cur.a){
+    btn.classList.add('ok');$('msg').textContent='Правильно! 🎉';
+    setTimeout(()=>{
+      solved.add(toyIdx);const t=toys[toyIdx];t.classList.add('done');recolor();
+      $('count').textContent=solved.size;$('modal').hidden=true;
+      if(solved.size===POS.length)document.body.classList.add('win');
+    },700);
+  }else{
+    btn.classList.add('bad');$('card').classList.add('shake');$('msg').textContent='Невірно — ось інше завдання';
+    setTimeout(()=>{$('card').classList.remove('shake');busy=false;showTask()},900);
+  }
+}
+$('close').onclick=()=>$('modal').hidden=true;
+$('modal').onclick=e=>{if(e.target===$('modal'))$('modal').hidden=true};
+
+$('themeBtn').onclick=()=>{const d=document.documentElement,dark=d.dataset.theme==='light';d.dataset.theme=dark?'dark':'light';$('themeBtn').textContent=dark?'☀️':'🌙'};
+Object.keys(PAL).forEach(k=>{
+  const s=document.createElement('button');s.className='sw'+(k==='random'?' rnd':'')+(k===pal?' on':'');
+  if(k!=='random')s.style.background=PAL[k][0];s.title=k;
+  s.onclick=()=>{pal=k;if(k==='random')genRand();document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===s));recolor()};
+  $('palettes').appendChild(s);
+});
+genRand();
+
+const cv=$('snow'),cx=cv.getContext('2d');let W,H,fl=[];
+const size=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};size();addEventListener('resize',size);
+for(let i=0;i<90;i++)fl.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,s:.4+Math.random()*1.1,p:Math.random()*6});
+(function loop(){
+  cx.clearRect(0,0,W,H);cx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--snow');
+  fl.forEach(f=>{f.p+=.01;f.y+=f.s;f.x+=Math.sin(f.p)*.5;if(f.y>H){f.y=-5;f.x=Math.random()*W}
+    cx.globalAlpha=.4+f.r/5;cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()});
+  requestAnimationFrame(loop);
+})();
+// зорі
+for(let i=0;i<130;i++){const s=document.createElement('i'),z=.8+Math.random()*2.2;
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*72}%;width:${z}px;height:${z}px;animation-delay:${-Math.random()*5}s;animation-duration:${2+Math.random()*4}s`;
+  $('stars').appendChild(s)}
+</script>
+</body>
+</html>

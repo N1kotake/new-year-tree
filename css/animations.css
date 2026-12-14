@@ -1,0 +1,23 @@
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes blink{0%,100%{fill:var(--l);filter:drop-shadow(0 0 6px var(--l))}50%{fill:#444;filter:none}}
+@keyframes rainbow{to{background-position:300% 0}}
+@keyframes bounceIn{0%{transform:scale(.3);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@keyframes starGlow{0%,100%{filter:drop-shadow(0 0 4px #ffd23f)}50%{filter:drop-shadow(0 0 18px #fff3a0)}}
+@keyframes sway{0%,100%{transform:translate(-50%,-50%) rotate(-3deg)}50%{transform:translate(-50%,-50%) rotate(3deg)}}
+.card{animation:pop .3s ease}
+.card.shake{animation:shake .45s}
+.toy.done{animation:bounceIn .6s}
+body.win .happy{animation:bounceIn 1s,rainbow 4s linear infinite}
+body.win .lamp{animation:blink 1s infinite;animation-delay:var(--d)}
+body.win .star{animation:starGlow 1.2s infinite}
+body.win .toy.done{animation:sway 2.4s ease-in-out infinite;animation-delay:var(--d)}
+
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes tw{0%,100%{transform:scale(1);filter:brightness(1)}50%{transform:scale(.55);filter:brightness(.55)}}
+@keyframes pulse{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.sun::before{animation:spin 120s linear infinite}
+.stars i{animation:tw 3s ease-in-out infinite}
+.moon .halo{animation:pulse 7s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.sun::before,.cloud,.stars i{animation:none}}
